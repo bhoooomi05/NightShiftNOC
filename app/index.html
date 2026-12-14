@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NOC Intelligence:Night shift handover</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NOC Intelligence</title>
 <script src=https://cdn.plot.ly/plotly-2.35.2.min.js></script><style>
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
 :root{--bg:#0f1317;--card:#161b21;--fg:#e6e9ee;--mute:#8b95a3;--line:#252c35;--a:#4c8dff;--ok:#3fa56b;--warn:#d9a23a;--bad:#d9605a;
@@ -44,6 +44,26 @@ canvas{width:100%;image-rendering:pixelated;border:1px solid var(--line);border-
 .file{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:4px 4px 4px 10px;margin:0 8px 10px 0;font-family:var(--mono);font-size:12px;color:var(--fg)}.file small{opacity:.7;margin-left:8px;font-family:var(--sans)}
 .file button{padding:1px 7px}
 #s{margin-left:8px;color:var(--mute)}
+.ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px}.ph h2{font-size:16px;font-weight:600;margin:0}.ph .sub{color:var(--mute);font-size:13px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;border:1px solid var(--line);color:var(--mute)}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.badge.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0;overflow:hidden}
+.step{position:relative;padding:16px 18px 16px 56px;border-right:1px solid var(--line);min-width:0}.step:last-child{border-right:0}
+.step i{position:absolute;left:18px;top:16px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 12px var(--sans);font-style:normal;color:var(--mute)}
+.step.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+.step b{display:block;font-size:13px;font-weight:600}.step span{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-bottom:16px}.pg .box{margin:0}
+.box h3.t{margin:0 0 10px}
+.dl{margin:0}.dl>div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.dl>div:last-child{border-bottom:0;padding-bottom:0}
+.dl dt{color:var(--mute)}.dl dd{white-space:nowrap;margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}.dl dd span{color:var(--mute);font-weight:400;margin-left:4px}
+.note{display:block;color:var(--mute);font-size:12px;margin-top:12px}
+.callout{border-left:3px solid var(--bad);padding:10px 14px;margin-bottom:16px;background:color-mix(in srgb,var(--bad) 7%,transparent);border-radius:0 6px 6px 0}
+.bar{display:flex;align-items:center;gap:10px;min-width:180px}.bar em{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;font-style:normal}.bar em i{display:block;height:100%;background:var(--a);border-radius:3px}.bar b{min-width:72px;text-align:right;font-weight:600}
+td.num,th.num{text-align:right}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}.step{border-bottom:1px solid var(--line)}}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
 @media(max-width:900px){header{position:static;width:auto;padding:12px 16px}nav{flex-direction:row;flex-wrap:wrap}main{margin:0;padding:16px}.two{grid-template-columns:1fr}}
 </style>
@@ -74,6 +94,22 @@ const s=getComputedStyle(document.body);Plotly.newPlot(el,data,{title:{text:titl
 const boxes=(...i)=>'<div class=c>'+i.map(x=>`<div class=box id=${x}></div>`).join('')+'</div>';
 const cards=o=>'<div class=g>'+Object.entries(o).map(([k,v])=>`<span class=k>${esc(k.replace(/^A\d_/,'').replaceAll('_',' '))}<b>${esc(typeof v=='number'?v.toLocaleString():v)}</b></span>`).join('')+'</div><br>';
 const table=(rows,cols)=>rows.length?`<div class=w><table><tr>${cols.map(c=>`<th>${c.replaceAll('_',' ')}`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c=='type'?esc(r[c]):''}">${esc(c=='start'||c=='end'?when(r[c]):r[c])}`).join('')}</tr>`).join('')}</table></div>`:'None found';
+const fmt=(x,u='')=>x==null?'—':typeof x=='boolean'?(x?'Yes':'No'):typeof x=='number'?x.toLocaleString(undefined,{maximumFractionDigits:3})+(u?`<span>${u}</span>`:''):esc(x);
+const dl=(t,rows)=>`<div class=box><h3 class=t>${t}</h3><dl class=dl>${rows.map(([k,v,u])=>`<div><dt>${k}</dt><dd>${fmt(v,u)}</dd></div>`).join('')}</dl></div>`;
+function pipe(p){const ok=p.status=='done',has=p.ingested_rows!=null,late=p.late_file_present,n=x=>x==null?'—':x.toLocaleString();
+const badge=`<span class="badge ${ok?'ok':p.status=='failed'?'bad':p.status=='processing'?'warn':''}">${esc(p.status)}</span>`;
+let h=`<div class=ph><h2>Pipeline</h2>${badge}<span class=sub>${has?`${n(p.workers)} worker${p.workers==1?'':'s'} · ingest ${p.ingest_seconds}s · analysis ${p.analytics_seconds}s`:'No run yet'}</span></div>`;
+if(p.error)h+=`<div class=callout>${esc(p.error)}</div>`;
+if(!has)h+='<div class=box>No pipeline run yet. Add your CSV files above, then press <b>Process data</b>.</div>';
+else{const st=[['Ingest',`${n(p.ingested_rows)} rows streamed`],['De-duplicate (R1)',`${n(p.duplicates)} removed → ${n(p.clean_rows)} readings`],['Merge late data',late?`${n(p.gaps_filled)} gaps filled, ${n(p.replaced)} replaced → ${n(p.updated_clean_rows)}`:'kpi_late.csv not loaded'],['Analyse',`${n(p.readings_per_second)} readings/s`]];
+h+='<div class="box steps">'+st.map(([a,b],i)=>`<div class="step ${i==2&&!late?'':ok?'done':''}"><i>${i==2&&!late?'–':ok?'✓':i+1}</i><b>${a}</b><span>${b}</span></div>`).join('')+'</div>';
+h+='<div class=pg>'+dl('Ingestion',[['Rows streamed',p.ingested_rows],['Clean readings after R1',p.clean_rows],['Duplicates removed',p.duplicates],['Out-of-order arrivals',p.late_arrivals]])
++dl('Late data (kpi_late.csv)',late?[['Rows in file',p.late_file_rows],['Gaps filled',p.gaps_filled],['Replaced older readings',p.replaced],['Ignored, older sequence',p.ignored_older],['Ignored, same sequence',p.ignored_same],['Clean readings after merge',p.updated_clean_rows]]:[['File loaded',false]])
++dl('Data quality and rules',[['Counter resets, original',p.counter_resets],['Counter resets, updated',p.updated_counter_resets],['Missing readings, original',p.missing_readings],['Missing readings, updated',p.updated_missing_readings],['Down rule, original',p.original_min_down_intervals!=null?'≥ '+p.original_min_down_intervals+' intervals':null],['Down rule, updated',p.updated_min_down_intervals!=null?'≥ '+p.updated_min_down_intervals+' intervals':null]])
++dl('Performance',[['Workers',p.workers],['Ingest time',p.ingest_seconds,'s'],['Analysis time',p.analytics_seconds,'s'],['Throughput',p.readings_per_second,'readings/s']])+'</div>'}
+const b=p.benchmark;if(b&&b.length){const sec=r=>r.median_seconds??r.analytics_seconds??r.seconds,rate=r=>r.readings_per_second??r.rows_per_second,mx=Math.max(...b.map(rate)),base=rate(b.find(r=>r.workers==1)||b[0]);
+h+=`<div class=box><h3 class=t>Worker benchmark</h3><div class=w><table><tr><th>Workers<th class=num>Median seconds<th>Readings per second<th class=num>Speed-up vs 1 worker</tr>${b.map(r=>`<tr><td>${r.workers}<td class=num>${fmt(sec(r))}<td><div class=bar><em><i style="width:${rate(r)/mx*100}%"></i></em><b>${fmt(rate(r))}</b></div><td class=num>${(rate(r)/base).toFixed(2)}×</tr>`).join('')}</table></div><span class=note>Measured by the benchmark script on the machine it ran on. With fewer CPU cores than workers, adding workers can be slower because of process start-up and data transfer.</span></div>`}
+return h}
 async function show(){const v=$('#v');document.querySelectorAll('nav button').forEach((b,i)=>b.className=i==tab?'on':'');try{
 if(tab==0){const{day0,traffic,...k}=await api('kpis'),inc=await api('incidents'),sl=await api('sleeping-cells'),cells=await api('cells');
 const sum=a=>a.reduce((s,x)=>s+x,0),d1=sum(traffic.slice(0,288)),d2=sum(traffic.slice(288));
@@ -100,7 +136,7 @@ else if(tab==2){window.sc=window.sc||'updated';const d=await api('incidents?scop
 plot('i',['planned','unplanned'].map(t=>{const r=d.filter(i=>i.type==t);return{type:'bar',name:t,x:r.map(i=>i.site_id+' '+when(i.start)),y:r.map(i=>i.minutes),marker:{color:t=='planned'?'#e3a63a':'#e5605a'}}}),'Incident duration (minutes)',{margin:{b:110,t:45,l:45,r:10}});$('#sc').value=window.sc;$('#sc').onchange=e=>{window.sc=e.target.value;show()}}
 else if(tab==3){const d=await api('sleeping-cells');v.innerHTML=boxes('z')+'<div class=box>'+table(d,['cell_id','start','zero_minutes','day1_gb','day2_gb','availability_sec','prb','rrc','reason'])+'</div>';
 plot('z',['day1_gb','day2_gb'].map(k=>({type:'bar',name:k.replace('_gb',''),x:d.map(c=>c.cell_id),y:d.map(c=>c[k])})),'Same time slots: Day 1 vs Day 2 (GB)')}
-else{const{benchmark,error,...p}=await api('pipeline');v.innerHTML=cards(p)+(error?esc(error):'')+(benchmark?'<h3>Benchmark</h3>'+table(benchmark,Object.keys(benchmark[0])):'')}
+else{v.innerHTML=pipe(await api('pipeline'))}
 }catch(e){v.innerHTML=`<div class=box>${esc(e.message)}. Upload kpi_5min.csv, cells.csv and maintenance.csv (plus kpi_late.csv for late-data results), then press Process data.</div>`}}
 check();show()
 </script>
