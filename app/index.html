@@ -1,11 +1,22 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NOC Intelligence</title>
 <script src=https://cdn.plot.ly/plotly-2.35.2.min.js></script><style>
-:root{--bg:#111a27;--card:#192436;--fg:#e6ecf5;--line:#2c3a52;--a:#5b9cf0}[data-theme=light]{--bg:#f3f5f9;--card:#fff;--fg:#172133;--line:#d8dee9;--a:#1f62c4}
-body{margin:0;background:var(--bg);color:var(--fg);font:14px system-ui}nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-bottom:1px solid var(--line)}
-button,select,input{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:6px 10px}button.on{border-color:var(--a);color:var(--a)}
-main{padding:12px}.k{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 16px;margin:0 8px 8px 0}.k b{display:block;font-size:20px}
-.w{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:left}canvas{width:100%;image-rendering:pixelated}</style>
-<nav></nav><main><p><input type=file id=f multiple accept=.csv> <button onclick=up()>Upload</button> <button onclick="go('process')">Process data</button> <button onclick="go('recalculate')">Recalculate</button> <span id=s></span></p><div id=v></div></main>
+:root{--bg:#0e1522;--card:#172236;--fg:#e8eef8;--mute:#93a3bd;--line:#263650;--a:#4d93f0;--ok:#35b77a;--warn:#e3a63a;--bad:#e5605a}
+[data-theme=light]{--bg:#f2f5fa;--card:#fff;--fg:#17233a;--mute:#5c6b84;--line:#dbe2ee;--a:#1d63c8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Segoe UI",system-ui}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line)}header h1{font-size:18px;margin:0 auto 0 0}
+nav{display:flex;gap:4px;flex-wrap:wrap}button{cursor:pointer;background:none;color:var(--fg);border:1px solid transparent;border-radius:8px;padding:7px 13px}button:hover{border-color:var(--a)}button.on,button.p{background:var(--a);color:#fff}button:disabled{opacity:.4;cursor:default}
+select,input{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px}main{padding:20px 24px;max-width:1500px;margin:auto}
+.box,.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:3px 10px;border-radius:20px;border:1px solid var(--bad);color:var(--bad)}.chip.ok{border-color:var(--ok);color:var(--ok)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.k{color:var(--mute);border-top:3px solid var(--a)}.k b{display:block;font-size:26px;color:var(--fg)}
+.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px}.c .box{min-height:300px;min-width:0}
+.w{overflow:auto}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute)}
+.planned{color:var(--warn)}.unplanned{color:var(--bad)}canvas{width:100%;image-rendering:pixelated}
+#drop{border:2px dashed var(--line);border-radius:18px;padding:12px;margin-bottom:12px}#drop.over{border-color:var(--a)}
+#add{width:38px;height:38px;border-radius:50%;border-color:var(--line);font-size:22px;padding:0}
+.file{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin:0 8px 10px 0}.file small{opacity:.7;margin-left:6px}
+</style>
+<header><h1>NOC Intelligence</h1><nav></nav></header><main><div class=box><div id=drop><input type=file id=f multiple accept=.csv hidden><div id=q></div><button id=add title="Add CSV files" aria-label="Add CSV files">+</button> <span>Add or drop your CSV files here</span></div><button class=p id=run onclick="go('process')">Process data</button> <button onclick="go('recalculate')">Recalculate</button> <span id=s></span><div id=files></div></div><div id=v></div></main>
 <script>
 const $=q=>document.querySelector(q);let tab=0;
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
@@ -16,19 +27,35 @@ try{theme(localStorage.t||'dark')}catch{theme('dark')}
 ['Overview','Cell map','Incidents','Sleeping cells','Pipeline'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{tab=i;show()};$('nav').append(b)});
 const tb=document.createElement('button');tb.textContent='Light / Dark';tb.onclick=()=>{theme(document.documentElement.dataset.theme=='dark'?'light':'dark');show()};$('nav').append(tb);
 async function go(u){$('#s').textContent='Processing…';try{await api(u,{method:'POST'});$('#s').textContent='Done';show()}catch(e){$('#s').textContent=e.message}}
-async function up(){const d=new FormData;for(const f of $('#f').files)d.append('files',f);try{const r=await api('upload',{method:'POST',body:d});$('#s').textContent='Saved '+r.saved}catch(e){$('#s').textContent=e.message}}
-const cards=o=>Object.entries(o).map(([k,v])=>`<span class=k>${esc(k.replace(/^A\d_/,'').replaceAll('_',' '))}<b>${esc(v)}</b></span>`).join('');
-const table=(rows,cols)=>rows.length?`<div class=w><table><tr>${cols.map(c=>`<th>${c.replaceAll('_',' ')}`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(c=='start'||c=='end'?when(r[c]):r[c])}`).join('')}</tr>`).join('')}</table></div>`:'None found';
+let queue={};
+function draw(){$('#q').innerHTML=Object.values(queue).map(x=>`<span class=file>📄 ${esc(x.f.name)}<small>${x.state}</small> <button data-n="${esc(x.f.name)}" aria-label="Remove">×</button></span>`).join('')}
+async function add(list){for(const f of [...list]){const x=queue[f.name]={f,state:'uploading…'};draw();const d=new FormData;d.append('files',f);
+try{await api('upload',{method:'POST',body:d});x.state='✓ uploaded'}catch(e){x.state='✗ '+esc(e.message)}draw()}check()}
+$('#add').onclick=()=>$('#f').click();$('#f').onchange=e=>{add(e.target.files);e.target.value=''};
+$('#q').onclick=e=>{const n=e.target.dataset.n;if(n){delete queue[n];draw()}};
+const dz=$('#drop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');add(e.dataTransfer.files)};
+async function check(){const s=await api('files');$('#files').innerHTML=Object.entries(s).map(([n,ok])=>`<span class="chip ${ok?'ok':''}">${ok?'✓':'✗'} ${n} ${ok?'ready':'missing'}</span>`).join('');$('#run').disabled=!Object.values(s).every(Boolean)}
+function plot(id,data,title,extra={}){const el=$('#'+id);if(!window.Plotly){el.textContent='Chart library did not load. Check your internet connection and refresh.';return}
+const s=getComputedStyle(document.body);Plotly.newPlot(el,data,{title:{text:title},height:300,margin:{t:45,l:55,r:15,b:45},paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{color:s.color},...extra},{responsive:true,displayModeBar:false})}
+const boxes=(...i)=>'<div class=c>'+i.map(x=>`<div class=box id=${x}></div>`).join('')+'</div>';
+const cards=o=>'<div class=g>'+Object.entries(o).map(([k,v])=>`<span class=k>${esc(k.replace(/^A\d_/,'').replaceAll('_',' '))}<b>${esc(typeof v=='number'?v.toLocaleString():v)}</b></span>`).join('')+'</div><br>';
+const table=(rows,cols)=>rows.length?`<div class=w><table><tr>${cols.map(c=>`<th>${c.replaceAll('_',' ')}`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td class="${c=='type'?esc(r[c]):''}">${esc(c=='start'||c=='end'?when(r[c]):r[c])}`).join('')}</tr>`).join('')}</table></div>`:'None found';
 async function show(){const v=$('#v');document.querySelectorAll('nav button').forEach((b,i)=>b.className=i==tab?'on':'');try{
-if(tab==0){const{day0,traffic,...k}=await api('kpis'),inc=await api('incidents'),p=await api('pipeline');
-v.innerHTML=cards({...k,sites_with_incidents:new Set(inc.map(i=>i.site_id)).size,missing_readings:p.missing_readings})+'<div id=p></div>';
-if(window.Plotly)Plotly.newPlot('p',[{x:traffic.map((_,i)=>new Date((day0+i*300)*1000).toISOString()),y:traffic,line:{color:'#5b9cf0'}}],{title:'Traffic, GB per 5 min (UTC)',paper_bgcolor:'transparent',plot_bgcolor:'transparent',font:{color:getComputedStyle(document.body).color}},{responsive:true})}
+if(tab==0){const{day0,traffic,...k}=await api('kpis'),inc=await api('incidents'),sl=await api('sleeping-cells');
+v.innerHTML=cards(k)+boxes('t','i','z');
+const x=[...Array(288).keys()].map(i=>new Date(i*300000).toISOString().slice(11,16));
+plot('t',[0,1].map(d=>({x,y:traffic.slice(d*288,d*288+288),name:'Day '+(d+1),mode:'lines'})),'Traffic, GB per 5 min (UTC)');
+plot('i',[{type:'pie',hole:.6,labels:['planned','unplanned'],values:['planned','unplanned'].map(t=>inc.filter(i=>i.type==t).length),marker:{colors:['#e3a63a','#e5605a']}}],'Incidents by type');
+plot('z',[{type:'bar',x:sl.map(c=>c.cell_id),y:sl.map(c=>c.zero_minutes),marker:{color:'#4d93f0'}}],'Sleeping suspects: zero-traffic minutes')}
 else if(tab==1){const all=await api('cells');v.innerHTML=['site_id','cluster','vendor'].map(k=>`<select data-k=${k}><option value="">All ${k}</option>${[...new Set(all.map(c=>c[k]))].sort().map(x=>`<option>${esc(x)}`).join('')}</select> `).join('')+'<p>Rows are cells, columns are 5-minute slots over two days. Blue: PRB load. Red: down. Blank: missing.</p><canvas width=576></canvas><p id=h>Hover for a cell</p>';
 const cv=v.querySelector('canvas');let rows;const draw=()=>{rows=all.filter(c=>[...v.querySelectorAll('select')].every(s=>!s.value||c[s.dataset.k]==s.value));cv.height=rows.length||1;cv.style.height=Math.max(rows.length,120)+'px';const g=cv.getContext('2d');rows.forEach((r,y)=>r.v.forEach((p,x)=>{if(p==null)return;g.fillStyle=p<0?'#e0524d':`rgba(91,156,240,${.1+p/110})`;g.fillRect(x,y,1,1)}))};
 v.querySelectorAll('select').forEach(s=>s.onchange=draw);cv.onmousemove=e=>{const b=cv.getBoundingClientRect(),r=rows[Math.floor((e.clientY-b.top)/b.height*rows.length)],x=Math.floor((e.clientX-b.left)/b.width*576);if(r)$('#h').textContent=`${r.cell_id} ${r.vendor} day ${x<288?1:2} slot ${x%288}: ${r.v[x]==null?'no value':r.v[x]<0?'down':'PRB '+r.v[x]+'%'}`};draw()}
-else if(tab==2)v.innerHTML=table(await api('incidents'),['site_id','type','start','end','minutes','cells','reason']);
-else if(tab==3)v.innerHTML=table(await api('sleeping-cells'),['cell_id','start','zero_minutes','day1_gb','day2_gb','availability_sec','prb','rrc','reason']);
-else{const{benchmark,...p}=await api('pipeline');v.innerHTML=cards(p)+(benchmark?'<h3>Benchmark</h3>'+table(benchmark,Object.keys(benchmark[0])):'')}
-}catch(e){v.textContent=e.message}}
-show()
+else if(tab==2){const d=await api('incidents');v.innerHTML=boxes('i')+'<div class=box>'+table(d,['site_id','type','start','end','minutes','cells','reason'])+'</div>';
+plot('i',['planned','unplanned'].map(t=>{const r=d.filter(i=>i.type==t);return{type:'bar',name:t,x:r.map(i=>i.site_id+' '+when(i.start)),y:r.map(i=>i.minutes),marker:{color:t=='planned'?'#e3a63a':'#e5605a'}}}),'Incident duration (minutes)',{margin:{b:110,t:45,l:45,r:10}})}
+else if(tab==3){const d=await api('sleeping-cells');v.innerHTML=boxes('z')+'<div class=box>'+table(d,['cell_id','start','zero_minutes','day1_gb','day2_gb','availability_sec','prb','rrc','reason'])+'</div>';
+plot('z',['day1_gb','day2_gb'].map(k=>({type:'bar',name:k.replace('_gb',''),x:d.map(c=>c.cell_id),y:d.map(c=>c[k])})),'Same time slots: Day 1 vs Day 2 (GB)')}
+else{const{benchmark,error,...p}=await api('pipeline');v.innerHTML=cards(p)+(error?esc(error):'')+(benchmark?'<h3>Benchmark</h3>'+table(benchmark,Object.keys(benchmark[0])):'')}
+}catch(e){v.innerHTML=`<div class=box>${esc(e.message)}. Upload all three CSVs, then press Process data.</div>`}}
+check();show()
 </script>
