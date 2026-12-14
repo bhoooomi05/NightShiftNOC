@@ -1,0 +1,7 @@
+__pycache__/
+*.db
+data/*.csv
+uploads/
+.env
+.venv/
+*.zip
