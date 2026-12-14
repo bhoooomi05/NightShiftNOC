@@ -1,4 +1,4 @@
 {"database":"staging.db","upload_dir":"uploads","data_dir":"data","batch_size":5000,"workers":4,
 "prb_multiplier":{"ALPHA":1,"BRAVO":1,"CHARLIE":100},"counter_reset":"count_current",
-"down_avail_sec":0,"min_down_intervals":2,"missing_breaks_incident":true,"ist_offset_minutes":330,
+"down_avail_sec":0,"min_down_intervals":3,"missing_breaks_incident":true,"ist_offset_minutes":330,
 "sleep_min_intervals":12,"sleep_day1_min_gb":1.0}

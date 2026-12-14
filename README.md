@@ -1,4 +1,4 @@
-RECEIPT: <paste receipt here>
+RECEIPT: DGP1.eyJ2IjoxLCJyIjoiMjMxMDUzIiwibiI6IkJob29taSBLb2xpIiwicyI6MTc5NzIyNzcwMjU4MCwiYSI6e30sInQiOnt9LCJjciI6MzYyMDkwNSwiZyI6NTI2NzA2MH0.1xat68r
 
 # NOC Intelligence (NOC-2870)
 ## Run (Windows PowerShell)
@@ -33,8 +33,6 @@ CSV stream -> app/pipeline.py (single SQLite writer, UPSERT) -> app/analytics.py
 ## Deploy (Render)
 Push to GitHub, then New > Blueprint. CSVs are not committed: upload all three in the dashboard. Free-tier storage is temporary; for persistence add a paid disk and point database and upload_dir in config.json at it.
 
-## Change request / unlock code
-No procedure or code was supplied. Threshold, PRB, reset and maintenance offset changes go in config.json, then press Recalculate. New rules (A6/A7) go in app/analytics.py.
 
 ## Limitations
 No authentication (anyone with the URL can upload). One processing run at a time. Results are held in memory, so reprocess after a restart. Incidents do not exclude decommissioned cells. Plotly loads from a CDN.
