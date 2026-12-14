@@ -1,28 +1,51 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NOC Intelligence</title>
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>NOC Intelligence:Night shift handover</title>
 <script src=https://cdn.plot.ly/plotly-2.35.2.min.js></script><style>
-:root{--bg:#0e1522;--card:#172236;--fg:#e8eef8;--mute:#93a3bd;--line:#263650;--a:#4d93f0;--ok:#35b77a;--warn:#e3a63a;--bad:#e5605a}
-[data-theme=light]{--bg:#f2f5fa;--card:#fff;--fg:#17233a;--mute:#5c6b84;--line:#dbe2ee;--a:#1d63c8}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Segoe UI",system-ui}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line)}header h1{font-size:18px;margin:0 auto 0 0}
-nav{display:flex;gap:4px;flex-wrap:wrap}button{cursor:pointer;background:none;color:var(--fg);border:1px solid transparent;border-radius:8px;padding:7px 13px}button:hover{border-color:var(--a)}button.on,button.p{background:var(--a);color:#fff}button:disabled{opacity:.4;cursor:default}
-select,input{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px}main{padding:20px 24px;max-width:1500px;margin:auto}
-.box,.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-.chip{display:inline-block;margin:8px 8px 0 0;padding:3px 10px;border-radius:20px;border:1px solid var(--bad);color:var(--bad)}.chip.ok{border-color:var(--ok);color:var(--ok)}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.k{color:var(--mute);border-top:3px solid var(--a)}.k b{display:block;font-size:26px;color:var(--fg)}
-.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px}.c .box{min-height:300px;min-width:0}
-.w{overflow:auto}table{border-collapse:collapse;width:100%}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute)}
-.planned{color:var(--warn)}.unplanned{color:var(--bad)}canvas{width:100%;image-rendering:pixelated}
-#drop{border:2px dashed var(--line);border-radius:18px;padding:12px;margin-bottom:12px}#drop.over{border-color:var(--a)}
-#add{width:38px;height:38px;border-radius:50%;border-color:var(--line);font-size:22px;padding:0}
-.file{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin:0 8px 10px 0}.file small{opacity:.7;margin-left:6px}
-:root{--bg:#081122;--card:#0f1c36;--line:#1f3358;--a:#3ec6f5;--mute:#8da2c6}[data-theme=light]{--bg:#f5f6fb;--card:#fff;--line:#e3e6f2;--a:#6b4de6;--mute:#66708c}
-header{position:fixed;inset:0 auto 0 0;width:200px;flex-direction:column;align-items:stretch;border-right:1px solid var(--line);border-bottom:0}header h1{margin:6px 8px 12px}nav{flex-direction:column}
-nav button{display:flex;gap:10px;align-items:center;text-align:left}nav button.on{background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a);border-color:transparent}
-svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-main{margin-left:200px;max-width:none}.box,.k{border-radius:16px}.k{border-top:1px solid var(--line)}.k svg.ic{width:34px;height:34px;padding:7px;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);display:block;margin-bottom:8px}
-.k small{display:block;min-height:22px}.spark{width:100%;height:28px;fill:none;stroke:var(--c);stroke-width:2}
-.two{display:grid;grid-template-columns:2fr 1fr;gap:14px}.two>.box{min-width:0}#map svg{width:100%;max-height:600px}
-@media(max-width:900px){header{position:static;width:auto}nav{flex-direction:row}main{margin:0}.two{grid-template-columns:1fr}}
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
+:root{--bg:#0f1317;--card:#161b21;--fg:#e6e9ee;--mute:#8b95a3;--line:#252c35;--a:#4c8dff;--ok:#3fa56b;--warn:#d9a23a;--bad:#d9605a;
+--sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+[data-theme=light]{--bg:#f4f5f7;--card:#fff;--fg:#1c2430;--mute:#667085;--line:#e1e4ea;--a:#2457c5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+h3{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:22px 0 10px}
+b{font-weight:600}
+header{position:fixed;inset:0 auto 0 0;width:208px;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:18px 12px;background:var(--card);border-right:1px solid var(--line)}
+header h1{font-size:15px;font-weight:600;letter-spacing:.01em;margin:2px 10px 20px}
+nav{display:flex;flex-direction:column;gap:2px}
+button{font:inherit;font-weight:500;cursor:pointer;background:none;color:var(--mute);border:1px solid transparent;border-radius:6px;padding:7px 11px;transition:background .12s,color .12s,border-color .12s}
+button:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,transparent);border-color:transparent}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+button.p{background:var(--a);color:#fff;border-color:var(--a)}button.p:hover{background:color-mix(in srgb,var(--a) 88%,#000);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+nav button{display:flex;gap:10px;align-items:center;text-align:left;border-radius:6px}
+nav button.on{background:color-mix(in srgb,var(--a) 12%,transparent);color:var(--fg);box-shadow:inset 2px 0 0 var(--a)}
+svg.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+select,input{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+select{margin:0 6px 6px 0}
+main{margin-left:208px;padding:24px 32px;max-width:none}
+.box,.k{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.k{margin:0;color:var(--mute);font-size:12px;font-weight:500;letter-spacing:.02em}
+.k b{display:block;margin-top:2px;font-size:24px;line-height:1.25;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.k svg.ic{width:28px;height:28px;padding:6px;margin-bottom:10px;border-radius:6px;display:block;background:transparent;border:1px solid var(--line);color:var(--mute)}
+.k small{display:block;min-height:22px}
+.spark{width:100%;height:26px;fill:none;stroke:var(--c);stroke-width:1.5;opacity:.85}
+.c{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:16px}.c .box{min-height:300px;min-width:0}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:16px}.two>.box{min-width:0}#map svg{width:100%;max-height:600px}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:2px 9px;border-radius:4px;border:1px solid color-mix(in srgb,var(--bad) 55%,transparent);background:color-mix(in srgb,var(--bad) 8%,transparent);color:var(--bad);font-size:12px;font-weight:500}
+.chip.ok{border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent);color:var(--ok)}
+.w{overflow:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;background:color-mix(in srgb,var(--fg) 3%,transparent)}
+tr:hover td{background:color-mix(in srgb,var(--fg) 3%,transparent)}tr:last-child td{border-bottom:0}
+.planned{color:var(--warn);font-weight:500}.unplanned{color:var(--bad);font-weight:500}
+canvas{width:100%;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px}
+#drop{border:1px dashed color-mix(in srgb,var(--mute) 55%,transparent);border-radius:8px;padding:14px;margin-bottom:12px;color:var(--mute)}#drop.over{border-color:var(--a);background:color-mix(in srgb,var(--a) 6%,transparent)}
+#add{width:32px;height:32px;border-radius:6px;border:1px solid var(--line);color:var(--fg);font-size:18px;line-height:1;padding:0;margin-right:6px}#add:hover{border-color:var(--a)}
+.file{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:4px 4px 4px 10px;margin:0 8px 10px 0;font-family:var(--mono);font-size:12px;color:var(--fg)}.file small{opacity:.7;margin-left:8px;font-family:var(--sans)}
+.file button{padding:1px 7px}
+#s{margin-left:8px;color:var(--mute)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+@media(max-width:900px){header{position:static;width:auto;padding:12px 16px}nav{flex-direction:row;flex-wrap:wrap}main{margin:0;padding:16px}.two{grid-template-columns:1fr}}
 </style>
 <header><h1>NOC Intelligence</h1><nav></nav></header><main><div class=box><div id=drop><input type=file id=f multiple accept=.csv hidden><div id=q></div><button id=add title="Add CSV files" aria-label="Add CSV files">+</button> <span>Add or drop your CSV files here</span></div><button class=p id=run onclick="go('process')">Process data</button> <button onclick="go('recalculate')">Recalculate</button> <span id=s></span><div id=files></div></div><div id=v></div></main>
 <script>
